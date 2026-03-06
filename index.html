@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLOBAL LNG MARKET OVERVIEW // DOT MATRIX TERMINAL</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap');
+
+  :root {
+    --dot: #00ff88;
+    --dot-dim: #004422;
+    --dot-mid: #00aa55;
+    --bg: #020d06;
+    --panel: #030f08;
+    --amber: #ffb800;
+    --red: #ff3b3b;
+    --blue: #00ccff;
+    --grid: rgba(0,255,136,0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--dot);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── DOT MATRIX BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle, rgba(0,255,136,0.18) 1px, transparent 1px);
+    background-size: 6px 6px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCANLINES ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.25) 2px,
+      rgba(0,0,0,0.25) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    border: 1px solid var(--dot);
+    border-bottom: none;
+    padding: 28px 32px 20px;
+    position: relative;
+    background: rgba(0,255,136,0.02);
+    margin-bottom: 0;
+  }
+
+  .header::before {
+    content: '████ CLASSIFIED ENERGY INTELLIGENCE ████';
+    display: block;
+    font-family: 'VT323', monospace;
+    font-size: 12px;
+    color: var(--dot-mid);
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    animation: blink-text 3s step-end infinite;
+  }
+
+  .header-title {
+    font-family: 'VT323', monospace;
+    font-size: clamp(36px, 6vw, 72px);
+    letter-spacing: 6px;
+    line-height: 1;
+    color: var(--dot);
+    text-shadow:
+      0 0 20px rgba(0,255,136,0.8),
+      0 0 40px rgba(0,255,136,0.4),
+      0 0 80px rgba(0,255,136,0.2);
+    animation: glow-pulse 4s ease-in-out infinite;
+  }
+
+  .header-sub {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--dot-mid);
+    letter-spacing: 4px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .header-sub span::before { content: '▸ '; }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    border: 1px solid var(--dot);
+    border-top: 2px solid var(--dot);
+    padding: 8px 32px;
+    background: rgba(0,255,136,0.05);
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+  }
+
+  .status-item { color: var(--dot-mid); }
+  .status-item .val { color: var(--amber); }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 32px;
+    border: 1px solid rgba(0,255,136,0.3);
+    position: relative;
+    background: rgba(0,0,0,0.4);
+  }
+
+  .section-header {
+    background: rgba(0,255,136,0.08);
+    border-bottom: 1px solid rgba(0,255,136,0.3);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-id {
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: var(--dot-mid);
+    min-width: 60px;
+  }
+
+  .section-title {
+    font-family: 'VT323', monospace;
+    font-size: 26px;
+    letter-spacing: 4px;
+    color: var(--dot);
+    text-shadow: 0 0 12px rgba(0,255,136,0.6);
+    text-transform: uppercase;
+  }
+
+  .section-badge {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--dot-dim);
+    letter-spacing: 2px;
+    border: 1px solid var(--dot-dim);
+    padding: 2px 8px;
+  }
+
+  .section-body {
+    padding: 20px 24px;
+  }
+
+  /* ── DATA BLOCKS ── */
+  .data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .data-card {
+    border: 1px solid rgba(0,255,136,0.25);
+    padding: 14px 16px;
+    background: rgba(0,255,136,0.03);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .data-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--dot);
+    box-shadow: 0 0 8px var(--dot);
+  }
+
+  .data-card-label {
+    font-size: 10px;
+    color: var(--dot-mid);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .data-card-value {
+    font-family: 'VT323', monospace;
+    font-size: 32px;
+    color: var(--amber);
+    text-shadow: 0 0 10px rgba(255,184,0,0.5);
+    line-height: 1;
+  }
+
+  .data-card-unit {
+    font-size: 11px;
+    color: var(--dot-mid);
+    margin-top: 4px;
+  }
+
+  /* ── TEXT CONTENT ── */
+  .text-block {
+    color: rgba(0,255,136,0.8);
+    font-size: 13px;
+    line-height: 1.75;
+    margin-bottom: 16px;
+  }
+
+  .text-block strong, .highlight {
+    color: var(--dot);
+    text-shadow: 0 0 6px rgba(0,255,136,0.4);
+  }
+
+  .text-block .price {
+    color: var(--amber);
+    font-weight: bold;
+  }
+
+  .text-block .warning {
+    color: var(--red);
+  }
+
+  .text-block .info {
+    color: var(--blue);
+  }
+
+  /* ── DOT MATRIX TABLE ── */
+  .dm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin: 16px 0;
+  }
+
+  .dm-table th {
+    background: rgba(0,255,136,0.1);
+    color: var(--dot);
+    padding: 8px 14px;
+    text-align: left;
+    border: 1px solid rgba(0,255,136,0.3);
+    letter-spacing: 2px;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+
+  .dm-table td {
+    padding: 7px 14px;
+    border: 1px solid rgba(0,255,136,0.15);
+    color: rgba(0,255,136,0.75);
+  }
+
+  .dm-table tr:hover td {
+    background: rgba(0,255,136,0.05);
+    color: var(--dot);
+  }
+
+  .dm-table td.num { color: var(--amber); font-family: 'VT323', monospace; font-size: 16px; }
+  .dm-table td.down { color: var(--red); }
+  .dm-table td.up { color: #00ff88; }
+
+  /* ── BAR CHART ── */
+  .bar-chart { margin: 16px 0; }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .bar-label {
+    font-size: 11px;
+    letter-spacing: 1px;
+    min-width: 100px;
+    color: var(--dot-mid);
+    text-align: right;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 18px;
+    background: rgba(0,255,136,0.06);
+    border: 1px solid rgba(0,255,136,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--dot) 0px,
+      var(--dot) 4px,
+      transparent 4px,
+      transparent 7px
+    );
+    position: relative;
+    transition: width 1.5s ease;
+    animation: bar-load 1.5s ease forwards;
+  }
+
+  .bar-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 60%, rgba(0,255,136,0.3));
+  }
+
+  .bar-val {
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    color: var(--amber);
+    min-width: 80px;
+  }
+
+  /* ── TICKER ── */
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid rgba(0,255,136,0.2);
+    border-bottom: 1px solid rgba(0,255,136,0.2);
+    padding: 6px 0;
+    margin: 20px 0;
+    background: rgba(0,0,0,0.3);
+  }
+
+  .ticker-inner {
+    display: flex;
+    gap: 40px;
+    white-space: nowrap;
+    animation: ticker-scroll 30s linear infinite;
+  }
+
+  .ticker-item {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--dot-mid);
+  }
+
+  .ticker-item .ticker-val { color: var(--amber); }
+  .ticker-item .ticker-up { color: #00ff88; }
+  .ticker-item .ticker-down { color: var(--red); }
+
+  /* ── ALERT BOX ── */
+  .alert-box {
+    border: 1px solid var(--amber);
+    background: rgba(255,184,0,0.04);
+    padding: 14px 18px;
+    margin: 16px 0;
+    position: relative;
+  }
+
+  .alert-box::before {
+    content: '⚠ ALERT ';
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    color: var(--amber);
+    margin-right: 8px;
+  }
+
+  .alert-box-content {
+    color: rgba(255,184,0,0.8);
+    font-size: 12px;
+    line-height: 1.7;
+    display: inline;
+  }
+
+  .info-box {
+    border: 1px solid var(--blue);
+    background: rgba(0,204,255,0.04);
+    padding: 14px 18px;
+    margin: 16px 0;
+  }
+
+  .info-box::before {
+    content: '◈ NOTE  ';
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    color: var(--blue);
+    margin-right: 8px;
+  }
+
+  .info-box-content {
+    color: rgba(0,204,255,0.8);
+    font-size: 12px;
+    line-height: 1.7;
+    display: inline;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px dashed rgba(0,255,136,0.2);
+    margin: 20px 0;
+  }
+
+  /* ── FOOTNOTE ── */
+  .footnote {
+    font-size: 11px;
+    color: var(--dot-dim);
+    border-top: 1px solid rgba(0,255,136,0.1);
+    padding-top: 12px;
+    margin-top: 16px;
+    letter-spacing: 1px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    border: 1px solid rgba(0,255,136,0.2);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--dot-dim);
+    letter-spacing: 2px;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 9px;
+    height: 16px;
+    background: var(--dot);
+    margin-left: 4px;
+    animation: blink 1s step-end infinite;
+    vertical-align: middle;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  @keyframes blink-text {
+    0%, 80%, 100% { opacity: 0.6; }
+    40% { opacity: 1; }
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { text-shadow: 0 0 20px rgba(0,255,136,0.8), 0 0 40px rgba(0,255,136,0.4); }
+    50% { text-shadow: 0 0 30px rgba(0,255,136,1), 0 0 60px rgba(0,255,136,0.6), 0 0 100px rgba(0,255,136,0.3); }
+  }
+
+  @keyframes ticker-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes bar-load {
+    from { width: 0 !important; }
+  }
+
+  @keyframes row-in {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .section { animation: row-in 0.4s ease forwards; }
+  .section:nth-child(2) { animation-delay: 0.05s; }
+  .section:nth-child(3) { animation-delay: 0.10s; }
+  .section:nth-child(4) { animation-delay: 0.15s; }
+  .section:nth-child(5) { animation-delay: 0.20s; }
+  .section:nth-child(6) { animation-delay: 0.25s; }
+
+  /* corner decorations */
+  .section::before,
+  .section::after {
+    content: '◈';
+    position: absolute;
+    font-size: 10px;
+    color: var(--dot);
+    line-height: 1;
+  }
+  .section::before { top: -6px; right: 8px; background: var(--bg); padding: 0 4px; }
+  .section::after  { bottom: -6px; left: 8px; background: var(--bg); padding: 0 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-title">GLOBAL LNG<br>MARKET OVERVIEW</div>
+    <div class="header-sub">
+      <span>CLASSIFIED ENERGY REPORT</span>
+      <span>DATA AS OF Q1-2026</span>
+      <span>SOURCES: S&amp;P GLOBAL · IEA · EIA · IEEFA</span>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="status-item">JKM SPOT <span class="val">$12.26/MMBtu</span></span>
+    <span class="status-item">DES NWE <span class="val">$11.42/MMBtu</span></span>
+    <span class="status-item">HENRY HUB <span class="val">~$3–4/MMBtu</span></span>
+    <span class="status-item">US EXPORT <span class="val">11.9 Bcf/d</span></span>
+    <span class="status-item">STATUS <span class="val" style="color:#00ff88">■ LIVE</span></span>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner">
+      <span class="ticker-item">JKM <span class="ticker-val">$12.26</span> <span class="ticker-up">▲ +0.35</span></span>
+      <span class="ticker-item">DES NWE <span class="ticker-val">$11.42</span> <span class="ticker-up">▲ +0.68</span></span>
+      <span class="ticker-item">TTF <span class="ticker-val">~$9.50</span></span>
+      <span class="ticker-item">HENRY HUB <span class="ticker-val">$3.50</span> <span class="ticker-down">▼ LOW</span></span>
+      <span class="ticker-item">US LNG EXPORTS <span class="ticker-val">11.9 Bcf/d</span> <span class="ticker-up">▲ #1 GLOBAL</span></span>
+      <span class="ticker-item">ASIA DEMAND 2025 <span class="ticker-val">~240 Mt</span> <span class="ticker-down">▼ -5%</span></span>
+      <span class="ticker-item">EUROPE IMPORTS 2025 <span class="ticker-down">▲ +30% YoY</span></span>
+      <span class="ticker-item">GORGON CCS CAPTURE <span class="ticker-val">1.33 MtCO₂</span> <span class="ticker-down">▼ 25% TARGET</span></span>
+      <!-- duplicate for infinite scroll -->
+      <span class="ticker-item">JKM <span class="ticker-val">$12.26</span> <span class="ticker-up">▲ +0.35</span></span>
+      <span class="ticker-item">DES NWE <span class="ticker-val">$11.42</span> <span class="ticker-up">▲ +0.68</span></span>
+      <span class="ticker-item">TTF <span class="ticker-val">~$9.50</span></span>
+      <span class="ticker-item">HENRY HUB <span class="ticker-val">$3.50</span> <span class="ticker-down">▼ LOW</span></span>
+      <span class="ticker-item">US LNG EXPORTS <span class="ticker-val">11.9 Bcf/d</span> <span class="ticker-up">▲ #1 GLOBAL</span></span>
+      <span class="ticker-item">ASIA DEMAND 2025 <span class="ticker-val">~240 Mt</span> <span class="ticker-down">▼ -5%</span></span>
+      <span class="ticker-item">EUROPE IMPORTS 2025 <span class="ticker-down">▲ +30% YoY</span></span>
+      <span class="ticker-item">GORGON CCS CAPTURE <span class="ticker-val">1.33 MtCO₂</span> <span class="ticker-down">▼ 25% TARGET</span></span>
+    </div>
+  </div>
+
+  <!-- SECTION 01: PRICE OVERVIEW -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-id">[01]</span>
+      <span class="section-title">GLOBAL LNG PRICE OVERVIEW</span>
+      <span class="section-badge">MARKET DATA</span>
+    </div>
+    <div class="section-body">
+      <div class="data-grid">
+        <div class="data-card">
+          <div class="data-card-label">ASIA JKM 2025 AVG</div>
+          <div class="data-card-value">$12.26</div>
+          <div class="data-card-unit">/ MMBtu &nbsp; vs $11.91 in 2024</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">DES NWE 2025 AVG</div>
+          <div class="data-card-value">$11.42</div>
+          <div class="data-card-unit">/ MMBtu &nbsp; vs $10.74 in 2024</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">US HENRY HUB</div>
+          <div class="data-card-value" style="color:#00ccff">~$3–4</div>
+          <div class="data-card-unit">/ MMBtu &nbsp; domestic supply glut</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">2022 PEAK (POST-UKRAINE)</div>
+          <div class="data-card-value" style="color:#ff3b3b">&gt;$25</div>
+          <div class="data-card-unit">/ MMBtu &nbsp; record high</div>
+        </div>
+      </div>
+      <div class="text-block">
+        The global LNG market has been highly dynamic, driven by supply shocks and changing demand patterns. Prices across regions have plunged from 2022 highs but remain above historical norms. The narrowing Asia–Europe price spread (JKM vs. NWE) in 2025 — <span class="price">~$0.77/MMBtu</span> vs <span class="price">~$1.15/MMBtu</span> in 2024 — weakened arbitrage flows to Asia.
+      </div>
+      <div class="text-block">
+        <strong>RECENT PRICE TRENDS:</strong> After reaching record highs in 2022, spot LNG indexes trended downward. The LNG–TTF gas price discount widened in 2025 (average <span class="price">54¢/MMBtu</span>) compared to 2024 (<span class="price">26.5¢</span>), reflecting Europe's deepening storage and softer seasonal demand. The IEA notes Asian spot LNG prices in 2023–24 were <span class="highlight">60–70% below 2022 levels</span>.
+      </div>
+      <hr class="divider">
+      <div class="text-block">
+        <strong>CURRENT BENCHMARKS (EARLY 2026):</strong> &nbsp;
+        Europe (TTF equivalent): <span class="price">$9–10/MMBtu</span> &nbsp;|&nbsp;
+        Asia (JKM): <span class="price">$11–12/MMBtu</span> &nbsp;|&nbsp;
+        Henry Hub: <span class="price">~$3/MMBtu</span>
+        <br>Well below 2022 peaks (&gt;$25) but above 2016–2020 norms (~$5–7).
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 02: MARKET DYNAMICS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-id">[02]</span>
+      <span class="section-title">MARKET DYNAMICS: EXPORTERS &amp; IMPORTERS</span>
+      <span class="section-badge">SUPPLY / DEMAND</span>
+    </div>
+    <div class="section-body">
+      <div class="text-block"><strong>TOP LNG EXPORTERS (2024 AVG):</strong></div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <span class="bar-label">UNITED STATES</span>
+          <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+          <span class="bar-val">11.9 Bcf/d</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">AUSTRALIA</span>
+          <div class="bar-track"><div class="bar-fill" style="width:90%"></div></div>
+          <span class="bar-val">10.7 Bcf/d</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">QATAR</span>
+          <div class="bar-track"><div class="bar-fill" style="width:86%"></div></div>
+          <span class="bar-val">10.2 Bcf/d</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">RUSSIA</span>
+          <div class="bar-track"><div class="bar-fill" style="width:37%"></div></div>
+          <span class="bar-val">~4.4 Bcf/d</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">MALAYSIA</span>
+          <div class="bar-track"><div class="bar-fill" style="width:31%"></div></div>
+          <span class="bar-val">~3.7 Bcf/d</span>
+        </div>
+      </div>
+      <hr class="divider">
+      <div class="text-block"><strong>ASIA IMPORT DEMAND SHIFTS (2025 vs 2024):</strong></div>
+      <table class="dm-table">
+        <thead>
+          <tr>
+            <th>COUNTRY</th>
+            <th>CHANGE</th>
+            <th>DRIVER</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>CHINA</td>
+            <td class="num down">▼ -16%</td>
+            <td>Weaker economic growth</td>
+          </tr>
+          <tr>
+            <td>INDIA</td>
+            <td class="num down">▼ -8%</td>
+            <td>Renewables + domestic gas expansion</td>
+          </tr>
+          <tr>
+            <td>THAILAND</td>
+            <td class="num down">▼ -13%</td>
+            <td>Surging solar generation</td>
+          </tr>
+          <tr>
+            <td>PAKISTAN</td>
+            <td class="num down">▼ -14%</td>
+            <td>Solar generation surge</td>
+          </tr>
+          <tr>
+            <td>JAPAN</td>
+            <td class="num down">▼ -1%</td>
+            <td>Nuclear restarts</td>
+          </tr>
+          <tr>
+            <td>SOUTH KOREA</td>
+            <td class="num up">▲ +1%</td>
+            <td>Increased LNG reliance</td>
+          </tr>
+          <tr>
+            <td>TAIWAN</td>
+            <td class="num up">▲ ↑</td>
+            <td>Nuclear retirement program</td>
+          </tr>
+        </tbody>
+      </table>
+      <hr class="divider">
+      <div class="text-block">
+        <strong>EUROPE:</strong> LNG import needs have surged. With Russian pipeline flows curtailed, Europe's imports jumped <span class="highlight">~30% year-on-year in 2025</span>, reaching record levels. S&amp;P Global CERA projects Europe will import <span class="price">~145–148 Mtpa</span> in 2026–27, roughly half its total gas supply. The U.S. is now Europe's dominant supplier — nearly <span class="highlight">78% share in 2025</span>, up from 58% in 2024.
+      </div>
+      <div class="info-box">
+        <span class="info-box-content">390+ Mtpa of new liquefaction capacity is currently under construction globally, building a large "wall of supply." Global LNG supply capacity expected to grow ~25% (~130 bcm) by 2026, raising U.S. share from ~20% to &gt;25%.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 03: LOCALIZED POWER GENERATION -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-id">[03]</span>
+      <span class="section-title">LNG POWER GENERATION COST ANALYSIS</span>
+      <span class="section-badge">ECONOMICS</span>
+    </div>
+    <div class="section-body">
+      <div class="data-grid">
+        <div class="data-card">
+          <div class="data-card-label">LNG-FIRED LCOE</div>
+          <div class="data-card-value" style="color:#ff3b3b">$80–120</div>
+          <div class="data-card-unit">/ MWh — mobile generation</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">RENEWABLE PPA</div>
+          <div class="data-card-value" style="color:#00ff88">$30–50</div>
+          <div class="data-card-unit">/ MWh — solar or wind</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">UK CAPACITY MARKET</div>
+          <div class="data-card-value" style="color:#00ccff">£36</div>
+          <div class="data-card-unit">/ kW-year clearing price 2024/25</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">EU PEAK WHOLESALE</div>
+          <div class="data-card-value" style="color:#ffb800">€50–150</div>
+          <div class="data-card-unit">/ MWh spot rate</div>
+        </div>
+      </div>
+      <div class="text-block">
+        Using LNG for mobile or temporary power generation is technically feasible but typically expensive. Mobile gas turbines fueled by LNG are deployed for projects, remote mines, or grid stopgaps. LNG delivered and regasified costs on the order of <span class="price">$10–12/MMBtu</span> (including shipping and regas fees), yielding levelized power costs well above <span class="price">$80–100/MWh</span> after accounting for turbine efficiency.
+      </div>
+      <div class="alert-box">
+        <span class="alert-box-content">Burning LNG in mobile generators is NOT COMPETITIVE under normal conditions. The high fuel cost leads to electricity costs far higher than local strike prices or spot market levels. LNG mobile power is generally a last-resort or emergency solution — used when reliability is paramount and alternatives (diesel, batteries, demand response) are insufficient.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 04: INFRASTRUCTURE RELOCATION -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-id">[04]</span>
+      <span class="section-title">INFRASTRUCTURE RELOCATION ECONOMICS</span>
+      <span class="section-badge">ARBITRAGE ANALYSIS</span>
+    </div>
+    <div class="section-body">
+      <div class="data-grid">
+        <div class="data-card">
+          <div class="data-card-label">PROJECTED 2030 CAPACITY</div>
+          <div class="data-card-value">575</div>
+          <div class="data-card-unit">Mtpa global LNG capacity</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">PROJECTED 2030 DEMAND</div>
+          <div class="data-card-value" style="color:#ff3b3b">297</div>
+          <div class="data-card-unit">Mtpa — 278 Mtpa surplus</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">MARGINAL COST (US GULF)</div>
+          <div class="data-card-value" style="color:#00ccff">$4.5–5.5</div>
+          <div class="data-card-unit">/ MMBtu clearing price</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">ESTIMATED PROFIT MARGIN</div>
+          <div class="data-card-value" style="color:#ffb800">$50–70</div>
+          <div class="data-card-unit">/ MWh before capex</div>
+        </div>
+      </div>
+      <div class="text-block">
+        Relocating LNG production/regasification to high-demand regions hinges on arbitrage. In theory: liquefy where gas is cheap → ship to high-price grid → regasify → generate premium-priced power. However, <span class="highlight">economic analyses suggest limited profit in practice.</span>
+      </div>
+      <div class="text-block">
+        Example: At <span class="price">$5/MMBtu</span> delivered gas (~$50/MWh at 50% efficiency CCGT) + $30–50/MWh shipping/regas + opex → total cost ~<span class="price">$80–100/MWh</span>. Selling power at $150 gives only ~$50–70/MWh profit <strong>before capex</strong>. In an oversupplied market, that gap shrinks further.
+      </div>
+      <div class="alert-box">
+        <span class="alert-box-content">SolAbility's stranded-asset analysis suggests most new LNG projects (U.S., Canada, Australia) are unprofitable on a cash basis. Large-scale relocation yields minimal extra profit once transport and infrastructure costs are included. Profits exist only in niche cases — e.g. remote islands with very high power rates.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 05: CCS IN LNG -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-id">[05]</span>
+      <span class="section-title">CCS IN THE LNG SECTOR &amp; CO₂ UTILIZATION</span>
+      <span class="section-badge">DECARBONIZATION</span>
+    </div>
+    <div class="section-body">
+      <div class="data-grid">
+        <div class="data-card">
+          <div class="data-card-label">GORGON CCS CAPTURE RATE</div>
+          <div class="data-card-value" style="color:#ff3b3b">25%</div>
+          <div class="data-card-unit">of target — FY2024/25</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">GORGON COST / TONNE</div>
+          <div class="data-card-value" style="color:#ff3b3b">~$176</div>
+          <div class="data-card-unit">/ tCO₂ (AU$265/t)</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">CAPTURE COST (IEAGHG)</div>
+          <div class="data-card-value" style="color:#ffb800">€47–55</div>
+          <div class="data-card-unit">/ tCO₂ base case</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">CO₂ BREAKEVEN PRICE</div>
+          <div class="data-card-value" style="color:#ff3b3b">~€129</div>
+          <div class="data-card-unit">/ tCO₂ required (EU ETS)</div>
+        </div>
+      </div>
+      <table class="dm-table">
+        <thead>
+          <tr>
+            <th>PROJECT</th>
+            <th>CCS TARGET</th>
+            <th>STATUS</th>
+            <th>NOTE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Chevron Gorgon (AU)</td>
+            <td class="num">Designed</td>
+            <td class="down">UNDERPERFORMING</td>
+            <td>1.33 MtCO₂ captured — only 2.7% of total emissions</td>
+          </tr>
+          <tr>
+            <td>QatarEnergy LNG</td>
+            <td class="num">11 Mtpa</td>
+            <td class="up">EXPANDING</td>
+            <td>Target by 2035; currently 2.2 Mtpa</td>
+          </tr>
+          <tr>
+            <td>US LNG Terminals</td>
+            <td class="num">Various</td>
+            <td style="color:#ffb800;">PROPOSED</td>
+            <td>Motivated by 45Q tax credits</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="text-block">
+        Adding post-combustion capture to a large (4.6 Mtpa) LNG train could raise the cost of LNG by <span class="price">~20%</span> (to €1.41/MMBtu). Capture costs run ~€47–55/tCO₂ in the IEAGHG base case. Without strong CO₂ prices or subsidies, CCS remains uneconomic — the EU ETS breakeven is ~€129/tCO₂.
+      </div>
+      <div class="text-block"><strong>CO₂ SALES OPPORTUNITIES:</strong> Captured CO₂ (if fully sequestered) may earn <span class="price">$30–85/t</span> through credits or EOR sales — well below the <span class="warning">~$150–200/t capture cost</span> seen at Gorgon. Qatar explicitly plans EOR use of captured CO₂. US 45Q credits offer partial offsets. Food/beverage/chemical CO₂ markets require high purity and represent small volumes only.</div>
+      <div class="info-box">
+        <span class="info-box-content">While CCS in LNG is evolving — driven by policy and climate targets — it remains costly and underdeveloped. Without major carbon pricing or robust demand for CO₂, large-scale CCS will likely require government support or integration with other industries.</span>
+      </div>
+      <div class="footnote">
+        SOURCES: S&amp;P Global · IEA Medium-Term Gas Report 2023 · U.S. EIA · IEEFA · IEAGHG · SolAbility · Carbon Herald · Modo Energy<br>
+        All data and analysis drawn from industry reports as cited in the original document. For informational purposes only.
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>◈ GLOBAL LNG MARKET INTELLIGENCE TERMINAL</span>
+    <span>COMPILED: Q1-2026</span>
+    <span>DATA STATUS: CURRENT<span class="cursor"></span></span>
+  </div>
+
+</div>
+</body>
+</html>
